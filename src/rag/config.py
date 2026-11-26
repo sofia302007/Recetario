@@ -33,18 +33,18 @@ class Config:
     )
     # Etapa 2: dónde se guardan los vectores
     chroma_dir: str = _env("CHROMA_DIR", str(RAIZ_PROYECTO / "chroma_db"))
-    coleccion: str = _env("CHROMA_COLECCION", "andina")
+    coleccion: str = _env("CHROMA_COLECCION", "recetario")
     # Etapa 3: qué modelo de lenguaje genera la respuesta
-    llm_provider: str = _env("LLM_PROVIDER", "ninguno")  # ninguno | ollama | openai | anthropic
-    llm_model: str = _env("LLM_MODEL", "")
+    llm_provider: str = _env("LLM_PROVIDER", "ollama")  # ninguno | ollama | openai | anthropic
+    llm_model: str = _env("LLM_MODEL", "llama3.2")
     ollama_url: str = _env("OLLAMA_URL", "http://localhost:11434")
     top_k: str = _env("TOP_K", "4")
     umbral_similitud: str = _env("UMBRAL_SIMILITUD", "0.25")
     # Etapa 4: segmentación
     chunk_size: str = _env("CHUNK_SIZE", "600")
     chunk_overlap: str = _env("CHUNK_OVERLAP", "100")
-    # Datos del caso
-    docs_dir: str = _env("DOCS_DIR", str(RAIZ_PROYECTO / "data" / "documentos"))
+    # Datos del recetario
+    docs_dir: str = _env("DOCS_DIR", str(RAIZ_PROYECTO / "data" / "recetario"))
     preguntas_eval: str = _env(
         "PREGUNTAS_EVAL", str(RAIZ_PROYECTO / "data" / "evaluacion" / "preguntas.json")
     )

@@ -34,19 +34,38 @@ def test_parametros_invalidos():
         dividir_por_caracteres("abc", tamano=100, solapamiento=100)
 
 
+def test_fragmentar_receta_conserva_categoria_y_seccion():
+    from rag.chunking import fragmentar_documento
+    from rag.documentos import Documento
+
+    receta = Documento(
+        fuente="torta.md",
+        texto="# Torta de chocolate\n## Ingredientes\n" + ("Harina, cacao y azúcar. " * 20),
+        metadata={"categoria": "postres"},
+    )
+    fragmentos = fragmentar_documento(receta, tamano=100, solapamiento=20)
+
+    assert fragmentos
+    assert all(len(fragmento.texto) <= 100 for fragmento in fragmentos)
+    assert all(fragmento.metadata["categoria"] == "postres" for fragmento in fragmentos)
+    assert all(fragmento.metadata["seccion"] == "Ingredientes" for fragmento in fragmentos)
+    assert fragmentos[0].texto.startswith("Torta de chocolate > Ingredientes")
+
+
 def test_fragmentos_con_metadatos_y_encabezado(carpeta_docs):
     from rag.chunking import fragmentar_documentos
     from rag.documentos import cargar_documentos
 
     frags = fragmentar_documentos(cargar_documentos(carpeta_docs), tamano=600, solapamiento=100)
-    assert len(frags) > 30
+    assert len(frags) > 3
     assert all(len(f.texto) <= 600 for f in frags)
     assert len({f.id for f in frags}) == len(frags), "los ids deben ser únicos"
-    vpn = next(f for f in frags if "vpn.andinalogistica.co" in f.texto)
-    assert vpn.metadata["fuente"] == "manual_soporte_ti.md"
-    assert vpn.metadata["area"] == "ti"
-    assert vpn.metadata["seccion"] == "Conexión VPN"
-    assert vpn.texto.startswith("Manual de soporte de tecnología para colaboradores > Conexión VPN")
+    receta = next(
+        f for f in frags
+        if f.metadata["fuente"] == "100_recetas_saludables_para_disfrutar_en_familia_fys_compr_1_1.pdf"
+        and "Arroz con bacalao y coliflor" in f.texto
+    )
+    assert receta.metadata["fuente"] == "100_recetas_saludables_para_disfrutar_en_familia_fys_compr_1_1.pdf"
 
 
 def test_fragmentos_mejoran_la_recuperacion(embedder, carpeta_docs, ruta_preguntas):
@@ -69,11 +88,11 @@ def test_fragmentos_mejoran_la_recuperacion(embedder, carpeta_docs, ruta_pregunt
 def test_carga_pdf(tmp_path):
     from rag.documentos import cargar_documentos
 
-    pdf = tmp_path / "circular.pdf"
-    _crear_pdf(pdf, "Circular 07: el parqueadero de la sede cierra a las 9 p. m.")
+    pdf = tmp_path / "bizcocho.pdf"
+    _crear_pdf(pdf, "Bizcocho de limon: hornear a 180 grados durante 30 minutos")
     docs = cargar_documentos(tmp_path)
-    assert docs[0].fuente == "circular.pdf"
-    assert "parqueadero" in docs[0].texto
+    assert docs[0].fuente == "bizcocho.pdf"
+    assert "Bizcocho de limon" in docs[0].texto
 
 
 def _crear_pdf(ruta, texto):

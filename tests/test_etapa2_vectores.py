@@ -2,13 +2,18 @@
 import pytest
 
 TEXTOS = [
-    "Las vacaciones se solicitan en MiAndina con 30 días de anticipación",
-    "El auxilio de conectividad para teletrabajo es de 90.000 pesos",
-    "La VPN corporativa usa el servidor vpn.andinalogistica.co",
-    "Los reembolsos de viáticos se pagan los días 15 y 30",
+    "Los buñuelos rellenos de yuca se preparan con yuca y queso",
+    "El brownie de chocolate lleva cacao, harina y azúcar",
+    "El arroz con bacalao y coliflor se prepara con pescado y verduras",
+    "El aguacate con palitos de cangrejo se sirve como entrante",
 ]
-IDS = ["vac", "tele", "vpn", "reem"]
-METAS = [{"area": "rrhh"}, {"area": "rrhh"}, {"area": "ti"}, {"area": "finanzas"}]
+IDS = ["bunuelos", "brownie", "arroz", "entrante"]
+METAS = [
+    {"categoria": "platos_principales"},
+    {"categoria": "postres"},
+    {"categoria": "platos_principales"},
+    {"categoria": "entradas"},
+]
 
 
 @pytest.fixture(params=["memoria", "chroma"])
@@ -28,22 +33,22 @@ def test_cuenta_los_elementos(store):
 
 
 def test_el_mas_cercano_es_el_correcto(store):
-    r = store.buscar("¿cuál es el servidor de la VPN?", k=1)
-    assert r[0].id == "vpn"
+    r = store.buscar("¿qué receta combina bacalao y coliflor?", k=1)
+    assert r[0].id == "arroz"
     assert r[0].texto == TEXTOS[2]
 
 
 def test_resultados_ordenados_y_con_score(store):
-    r = store.buscar("pedir vacaciones", k=3)
+    r = store.buscar("postre de chocolate", k=3)
     assert len(r) == 3
-    assert r[0].id == "vac"
+    assert r[0].id == "brownie"
     assert all(-1.0 <= x.score <= 1.0001 for x in r)
     assert r[0].score >= r[1].score >= r[2].score
 
 
 def test_filtro_por_metadatos(store):
-    r = store.buscar("servidor VPN", k=4, filtro={"area": "rrhh"})
-    assert r and all(x.metadata["area"] == "rrhh" for x in r)
+    r = store.buscar("aguacate con cangrejo", k=4, filtro={"categoria": "entradas"})
+    assert r and all(x.metadata["categoria"] == "entradas" for x in r)
 
 
 def test_chroma_persiste_en_disco(embedder, tmp_path):

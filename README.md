@@ -1,9 +1,8 @@
-# Asistente RAG con datos propios · Andina Logística
+# Asistente RAG para un recetario
 
-Repositorio base del módulo **4. Recuperación aumentada con datos propios**.
-Durante el módulo construirá, etapa por etapa, un asistente que responde preguntas
-sobre los documentos internos de una empresa ficticia (Andina Logística S.A.S.) y
-cita la fuente de cada respuesta.
+Asistente de preguntas y respuestas sobre tres PDFs de recetas. Los documentos
+se procesan e indexan si contienen texto seleccionable; los PDFs escaneados
+requieren OCR antes de poder usarse como fuente.
 
 ## Etapas y ramas
 
@@ -14,21 +13,20 @@ cita la fuente de cada respuesta.
 | 2 | Bases de datos vectoriales | `etapa-2-vectores` | `src/rag/vector_store.py` | `tests/test_etapa2_vectores.py` |
 | 3 | Arquitectura RAG | `etapa-3-rag` | `src/rag/documentos.py`, `src/rag/pipeline.py` | `tests/test_etapa3_rag.py` |
 | 4 | Preparación y segmentación | `etapa-4-segmentacion` | `src/rag/chunking.py` (+ PDF e índice por fragmentos) | `tests/test_etapa4_segmentacion.py` |
-| 5 | Caso organizacional | `etapa-5-caso` | `src/rag/asistente.py`, `app.py` | `tests/test_etapa5_caso.py` |
+| 5 | Asistente del recetario | `etapa-5-caso` | `src/rag/asistente.py`, `app.py` | `tests/test_etapa5_caso.py` |
 
-Las pruebas de etapas pendientes aparecen como **SKIPPED** (omitidas). Cuando termine
-una etapa, sus pruebas deben pasar a **PASSED**.
+Las pruebas validan embeddings, persistencia, recuperación, lectura del PDF y
+respuestas con citas.
 
 ## Puesta en marcha
 
-```bash
-git clone https://github.com/<su-usuario>/asistente-rag.git
-cd asistente-rag
+```powershell
 python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env               # Windows: copy .env.example .env
-pytest                              # etapa 0 en verde, las demás omitidas
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+ollama pull llama3.2
+python scripts/indexar.py --estrategia fragmentos
+python -m streamlit run app.py
 ```
 
 ## Ciclo de trabajo de cada etapa
@@ -49,10 +47,10 @@ git tag vN.0 && git push --tags
 
 ```
 asistente-rag/
-├── app.py                     # interfaz web (etapa 5)
 ├── data/
-│   ├── documentos/            # fuentes de datos propias del caso
+│   ├── recetario/             # tres PDFs de recetas
 │   └── evaluacion/preguntas.json
+├── app.py                     # interfaz web del chat
 ├── scripts/                   # un script para observar cada etapa
 ├── src/rag/
 │   ├── config.py              # configuración por variables de entorno (dada)
@@ -67,13 +65,15 @@ asistente-rag/
 └── tests/                     # una prueba por etapa
 ```
 
-## Modelos (opcionales)
+## Modelos
 
-El proyecto funciona sin claves ni GPU (`EMBEDDING_BACKEND=hash`, `LLM_PROVIDER=ninguno`).
-Para usar modelos reales, edite `.env`:
+La configuración predeterminada usa embeddings didácticos (`EMBEDDING_BACKEND=hash`)
+y Ollama para generar respuestas (`LLM_PROVIDER=ollama`, `LLM_MODEL=llama3.2`).
+Instale Ollama y descargue el modelo con `ollama pull llama3.2`. Se pueden
+configurar estos valores en `.env`:
 
 - Embeddings neuronales: `pip install -r requirements-modelo.txt` y `EMBEDDING_BACKEND=local`.
-- Modelo local gratuito: instale [Ollama](https://ollama.com), ejecute `ollama pull llama3.2` y use `LLM_PROVIDER=ollama`.
+- Otro modelo de Ollama: `LLM_MODEL=nombre-del-modelo`.
 - OpenAI: `LLM_PROVIDER=openai` y `OPENAI_API_KEY=...`.
 - Anthropic: `LLM_PROVIDER=anthropic` y `ANTHROPIC_API_KEY=...`.
 

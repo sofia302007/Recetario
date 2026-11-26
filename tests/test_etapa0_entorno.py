@@ -8,18 +8,22 @@ def test_version_de_python():
 
 
 def test_dependencias_instaladas():
-    for paquete in ["numpy", "chromadb", "pypdf", "requests"]:
+    for paquete in ["numpy", "chromadb", "pypdf", "fontTools", "requests"]:
         importlib.import_module(paquete)
 
 
-def test_documentos_del_caso(carpeta_docs):
-    archivos = sorted(p.name for p in carpeta_docs.glob("*.md"))
-    assert len(archivos) >= 6, f"Faltan documentos en {carpeta_docs}"
+def test_fuentes_del_recetario(carpeta_docs):
+    archivos = sorted(p.name for p in carpeta_docs.iterdir() if p.is_file())
+    assert archivos == [
+        "100_recetas_saludables_para_disfrutar_en_familia_fys_compr_1_1.pdf",
+        "Sabor332_cast.pdf",
+        "recetario-navidad.pdf",
+    ]
 
 
 def test_preguntas_de_evaluacion(ruta_preguntas):
     import json
 
     preguntas = json.loads(ruta_preguntas.read_text(encoding="utf-8"))
-    assert len(preguntas) >= 15
+    assert len(preguntas) >= 3
     assert {"pregunta", "fuente", "clave"} <= set(preguntas[0])

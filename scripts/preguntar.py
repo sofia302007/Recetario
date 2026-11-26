@@ -1,9 +1,9 @@
 """Etapa 3 · Hacer una pregunta al sistema RAG desde la terminal.
 
 Uso:
-    python scripts/preguntar.py "¿Cuál es el servidor de la VPN?"
-    python scripts/preguntar.py "¿Cuántos días de vacaciones tengo?" --ver-prompt
-    python scripts/preguntar.py "permisos" --area rrhh
+    python scripts/preguntar.py "¿Qué ingredientes llevan los buñuelos?"
+    python scripts/preguntar.py "lasaña de calabaza" --categoria platos_principales
+    python scripts/preguntar.py "¿Qué recetas de postres hay?" --categoria postres
 """
 import argparse
 
@@ -16,7 +16,10 @@ from rag.vector_store import ChromaVectorStore
 
 parser = argparse.ArgumentParser()
 parser.add_argument("pregunta")
-parser.add_argument("--area", default=None)
+parser.add_argument(
+    "--categoria",
+    choices=["desayunos", "entradas", "platos_principales", "postres", "bebidas"],
+)
 parser.add_argument("--ver-prompt", action="store_true", help="muestra el prompt enviado al modelo")
 args = parser.parse_args()
 
@@ -27,12 +30,16 @@ if store.contar() == 0:
 
 llm = get_llm()
 pipeline = PipelineRAG(store, llm, k=cfg.top_k, umbral=cfg.umbral_similitud)
-respuesta = pipeline.responder(args.pregunta, filtro={"area": args.area} if args.area else None)
+filtro = {"categoria": args.categoria} if args.categoria else None
+respuesta = pipeline.responder(
+    args.pregunta,
+    filtro=filtro,
+)
 
 print(f"Modelo: {getattr(llm, 'nombre', type(llm).__name__)}\n")
 print("Fragmentos recuperados:")
-for r in pipeline.store.buscar(args.pregunta, k=cfg.top_k):
-    marca = "✓" if r.score >= cfg.umbral_similitud else "✗ (bajo el umbral)"
+for r in pipeline.recuperar(args.pregunta, filtro=filtro):
+    marca = "[ok]" if r.score >= cfg.umbral_similitud else "[bajo el umbral]"
     print(f"  {r.score:5.2f} {marca}  {r.id}")
 if args.ver_prompt and respuesta.prompt:
     print("\n----- PROMPT -----\n" + respuesta.prompt + "\n------------------")

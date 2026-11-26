@@ -6,17 +6,17 @@ import pytest
 def test_normalizar_quita_tildes_y_mayusculas():
     from rag.embeddings import normalizar
 
-    assert normalizar("Vacación ÁRBOL") == "vacacion arbol"
+    assert normalizar("Puré DE CALABAZA") == "pure de calabaza"
 
 
 def test_tokenizar_quita_stopwords_y_recorta():
     from rag.embeddings import tokenizar
 
-    assert tokenizar("¿Cuántos días de vacaciones tengo?") == ["dias", "vacac"]
+    assert tokenizar("¿Qué ingredientes lleva la receta?") == ["ingre", "lleva", "recet"]
 
 
 def test_vector_tiene_dimension_fija_y_norma_1(embedder):
-    v = embedder.embed("Solicitud de vacaciones en MiAndina")
+    v = embedder.embed("Receta de tarta de manzana")
     assert v.shape == (embedder.dim,)
     assert np.linalg.norm(v) == pytest.approx(1.0, abs=1e-5)
 
@@ -42,9 +42,9 @@ def test_similitud_coseno_casos_extremos():
 def test_textos_relacionados_son_mas_similares(embedder):
     from rag.embeddings import similitud_coseno
 
-    pregunta = embedder.embed("¿Cómo pido mis vacaciones?")
-    relacionado = embedder.embed("Las vacaciones se solicitan en el portal MiAndina")
-    no_relacionado = embedder.embed("El servidor de la VPN es vpn.andinalogistica.co")
+    pregunta = embedder.embed("¿Cómo preparo una tarta de manzana?")
+    relacionado = embedder.embed("La tarta de manzana se hornea con fruta fresca")
+    no_relacionado = embedder.embed("La sopa de lentejas lleva verduras y especias")
     assert similitud_coseno(pregunta, relacionado) > similitud_coseno(pregunta, no_relacionado)
 
 
@@ -52,11 +52,11 @@ def test_mas_similares_ordena_por_puntaje(embedder):
     from rag.embeddings import mas_similares
 
     textos = [
-        "El auxilio de conectividad es de 90.000 pesos",
-        "Restablezca la contraseña en el sitio de autoservicio",
-        "Los portátiles se renuevan cada cuatro años",
+        "El brownie de chocolate se prepara con cacao y harina",
+        "La tarta de manzana se hornea con fruta fresca",
+        "La ensalada de lentejas lleva tomate y perejil",
     ]
-    top = mas_similares("olvidé mi contraseña", textos, embedder, k=2)
+    top = mas_similares("tarta de manzana", textos, embedder, k=2)
     assert len(top) == 2
     assert top[0][0] == 1
     assert top[0][1] >= top[1][1]

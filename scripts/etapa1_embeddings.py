@@ -10,10 +10,10 @@ import _ruta  # noqa: F401
 from rag.embeddings import get_embedder, mas_similares, similitud_coseno, tokenizar
 
 FRASES = [
-    "¿Cómo pido mis vacaciones?",
-    "Las vacaciones se solicitan en el portal MiAndina",
-    "Quiero tomarme unos días de descanso",          # paráfrasis sin palabras en común
-    "El servidor de la VPN es vpn.andinalogistica.co",
+    "¿Cómo preparo una tarta de manzana?",
+    "La tarta de manzana se hornea con fruta fresca",
+    "Quiero hacer un postre con manzanas",
+    "La sopa de lentejas lleva verduras y especias",
 ]
 
 parser = argparse.ArgumentParser()
@@ -40,6 +40,6 @@ for i, vi in enumerate(vectores):
 for i, f in enumerate(FRASES):
     print(f"   F{i + 1}: {f}")
 
-print("\n4) Búsqueda: ¿qué frase se parece más a 'solicitar vacaciones'?")
-for idx, score in mas_similares("solicitar vacaciones", FRASES, embedder, k=3):
+print("\n4) Búsqueda: ¿qué frase se parece más a 'hacer una tarta de manzana'?")
+for idx, score in mas_similares("hacer una tarta de manzana", FRASES, embedder, k=3):
     print(f"   {score:5.2f}  {FRASES[idx]}")

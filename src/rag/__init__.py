@@ -1,1 +1,1 @@
-"""Asistente RAG con datos propios de Andina Logística."""
+"""Asistente RAG con datos propios de un recetario."""
